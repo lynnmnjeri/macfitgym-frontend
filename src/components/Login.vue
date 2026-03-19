@@ -1,10 +1,12 @@
 <script setup>
     import { ref } from 'vue'
     import {useRouter} from "vue-router"
+    import {useAuth} from '../services/auth'
 
-    const router = useRouter();
+     const router = useRouter();
+     const { login, loading, error } = useAuth()
 
-    const rules = {
+      const rules = {
         required: value => !!value || 'Required.',
         min: v => v.length >= 8 || 'Min 8 characters',
         emailMatch: () => (`The email and password you entered don't match`),
@@ -15,16 +17,28 @@
     const password = ref(null)
     const Username = ref(null)
 
-    function login(){
-        const userDetails = JSON.parse(localStorage.getItem('userDetails'))
-        if (Username.value == userDetails.email && password.value == userDetails.password){
-            //proceed to Homepage
-            router.push('/homepage')
-            localStorage.setItem("isLoggedIn", true);
-        }else{
-            console.log('Invalid credentials. Try again')
-        }
-    }
+    async function handleLogin() {
+  
+  if (!Username.value || !password.value) {
+    console.error('Email and password are required')
+    return
+  }
+  
+  try {
+    await login({
+      email: Username.value,
+      password: password.value
+    })
+   
+    // Redirect after successful login
+    router.push('/homepage').then(() => {
+        router.go(0); // Reloads the current route
+    });
+  } catch (err) {
+    // Error is already handled by the auth service
+    console.error('Login failed', err)
+  }
+}
 </script>
 <template>
     <v-container  width="50%"; class="text-center mt-16">
@@ -33,8 +47,8 @@
                 <v-form>
                 <v-row>
                         <v-col md="12">
-                            <v-img src="macfit-logo3.png" width="100" class="mx-auto"></v-img>
-                        </v-col>
+                            <v-img src="logo@.png" width="100" class="mx-auto"></v-img>
+                               </v-col>
                 </v-row>
                     <v-row>
                         <v-col>
@@ -65,7 +79,7 @@
                         </v-row>
                         <v-row>
                             <v-col md="12">
-                              <v-btn color="#084A4A"variant="elevated" width="250" @click="login">Login</v-btn>
+                              <v-btn color="#084A4A"variant="elevated" width="250" @click="handleLogin">Log in</v-btn>
                             </v-col>
                         </v-row>
                         <v-row>
